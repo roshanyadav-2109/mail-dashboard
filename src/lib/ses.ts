@@ -1,7 +1,7 @@
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
 import MailComposer from 'nodemailer/lib/mail-composer'
 
-import { brandAddress, type Brand } from '@/lib/brand'
+import { brandAddress, brandUrl, type Brand } from '@/lib/brand'
 import { toText, withPreheader, type Format } from '@/lib/content'
 import { makeToken } from '@/lib/unsub'
 
@@ -9,7 +9,6 @@ export type { Format }
 
 const client = new SESv2Client({ region: process.env.AWS_REGION })
 
-const appUrl = () => (process.env.APP_URL ?? '').replace(/\/$/, '')
 
 // Mail only ever goes out from a brand's own verified domain (SENDING_DOMAINS), never from Gmail or anything else.
 
@@ -50,9 +49,9 @@ export type Outgoing = {
 export async function sendEmail(o: Outgoing): Promise<string | undefined> {
   const token = makeToken(o.to, o.campaignId, o.brand.id)
   const replyTo = o.replyTo || o.brand.reply_to || undefined
-  const pageUrl = `${appUrl()}/unsubscribe/${token}`
-  const oneClickUrl = `${appUrl()}/api/unsubscribe/${token}`
-  const prefsUrl = `${appUrl()}/preferences/${token}`
+  const pageUrl = `${brandUrl(o.brand)}/unsubscribe/${token}`
+  const oneClickUrl = `${brandUrl(o.brand)}/api/unsubscribe/${token}`
+  const prefsUrl = `${brandUrl(o.brand)}/preferences/${token}`
   const isText = o.format === 'text'
 
   const footer = `<p style="font:12px Arial,sans-serif;color:#888;text-align:center;margin:24px 0">You received this email because your address is on our list. <a href="${prefsUrl}" style="color:#888">Manage preferences</a> · <a href="${pageUrl}" style="color:#888">Unsubscribe</a></p>`

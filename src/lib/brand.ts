@@ -5,7 +5,10 @@ import { db } from '@/lib/db'
 
 // Businesses that share this dashboard. Each has its own sending domain, contacts, campaigns and unsubscribes.
 
-export type Brand = { id: string; name: string; domain: string; sender_local: string; sender_name: string; reply_to: string | null }
+export type Brand = { id: string; name: string; domain: string; sender_local: string; sender_name: string; reply_to: string | null; link_host: string | null }
+
+/** Base URL for a brand's public links (unsubscribe, preferences, signup confirm), so each business shows its own domain. */
+export const brandUrl = (b: Pick<Brand, 'link_host'>) => (b.link_host ? `https://${b.link_host}` : (process.env.APP_URL ?? '').replace(/\/$/, ''))
 
 export const DEFAULT_BRAND = 'unknowniitians'
 export const BRAND_COOKIE = 'brand'

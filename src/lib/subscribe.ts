@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'crypto'
 
 import { audit } from '@/lib/audit'
 import { addToGroup, upsertContacts } from '@/lib/audience'
-import { getBrand } from '@/lib/brand'
+import { brandUrl, getBrand } from '@/lib/brand'
 import { db } from '@/lib/db'
 import { sendEmail } from '@/lib/ses'
 
@@ -74,7 +74,7 @@ export async function subscribe(form: SignupForm, raw: { email: string; name: st
   const token = randomBytes(24).toString('base64url')
   await db().from('pending_subscriptions').insert({ token, form_id: form.id, email, name })
   const brand = await getBrand(form.brand_id)
-  const link = `${(process.env.APP_URL ?? '').replace(/\/$/, '')}/subscribe/confirm/${token}`
+  const link = `${brandUrl(brand)}/subscribe/confirm/${token}`
   const safeTitle = form.title.replace(/</g, '&lt;')
   await sendEmail({
     brand,

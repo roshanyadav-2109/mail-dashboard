@@ -15,6 +15,17 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // notify.iilmgn.space only serves IILM's public pages (unsubscribe, preferences, signup forms); anything else goes to the dashboard.
+  async redirects() {
+    return [
+      {
+        source: '/:path((?!unsubscribe|api/unsubscribe|preferences|subscribe|api/subscribe|_next|fonts|favicon.ico).*)',
+        has: [{ type: 'host', value: 'notify.iilmgn.space' }],
+        destination: 'https://notify.unknowniitians.com/:path',
+        permanent: false,
+      },
+    ]
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
