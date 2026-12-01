@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 
 import { audit } from '@/lib/audit'
-import { getBrand } from '@/lib/brand'
+import { brandHostRedirect, getBrand } from '@/lib/brand'
 import { db } from '@/lib/db'
 import { campaignBrand } from '@/lib/suppress'
 import { readToken } from '@/lib/unsub'
@@ -17,6 +17,8 @@ export default async function Unsubscribe({ params, searchParams }: { params: Pr
   const data = readToken(token)
   // Unsubscribing stops only the business that sent the email.
   const brand = data ? await getBrand(data.brandId ?? (await campaignBrand(data.campaignId))) : null
+  const elsewhere = brand ? await brandHostRedirect(brand, `/unsubscribe/${token}${done ? `?done=${encodeURIComponent(done)}` : ''}`) : null
+  if (elsewhere) redirect(elsewhere)
 
   return (
     <div className="center">

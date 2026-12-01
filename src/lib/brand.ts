@@ -10,6 +10,17 @@ export type Brand = { id: string; name: string; domain: string; sender_local: st
 /** Base URL for a brand's public links (unsubscribe, preferences, signup confirm), so each business shows its own domain. */
 export const brandUrl = (b: Pick<Brand, 'link_host'>) => (b.link_host ? `https://${b.link_host}` : (process.env.APP_URL ?? '').replace(/\/$/, ''))
 
+/**
+ * Public links sent before a brand had its own link domain point at the dashboard's domain. Send those
+ * visitors to the brand's own domain so the page they land on belongs to the business that emailed them.
+ */
+export async function brandHostRedirect(b: Pick<Brand, 'link_host'>, path: string): Promise<string | null> {
+  if (!b.link_host) return null
+  const { headers } = await import('next/headers')
+  const host = (await headers()).get('host')?.toLowerCase()
+  return host && host !== b.link_host ? `https://${b.link_host}${path}` : null
+}
+
 export const DEFAULT_BRAND = 'unknowniitians'
 export const BRAND_COOKIE = 'brand'
 

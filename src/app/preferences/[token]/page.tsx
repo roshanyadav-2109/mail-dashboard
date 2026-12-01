@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 
 import { audit } from '@/lib/audit'
 import { addToGroup, upsertContacts } from '@/lib/audience'
-import { blockingScopes, getBrand } from '@/lib/brand'
+import { blockingScopes, brandHostRedirect, getBrand } from '@/lib/brand'
 import { db } from '@/lib/db'
 import { campaignBrand } from '@/lib/suppress'
 import { readToken } from '@/lib/unsub'
@@ -43,6 +43,8 @@ export default async function Preferences({ params, searchParams }: { params: Pr
   const email = data.email.toLowerCase()
   // Preferences belong to the business that sent the email.
   const brand = await getBrand(data.brandId ?? (await campaignBrand(data.campaignId)))
+  const elsewhere = await brandHostRedirect(brand, `/preferences/${token}${saved ? '?saved=1' : ''}`)
+  if (elsewhere) redirect(elsewhere)
   const state = await load(email, brand.id)
 
   return (
